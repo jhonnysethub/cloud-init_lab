@@ -1,18 +1,85 @@
 #cloud-config
 
-# Atualiza a lista de pacotes antes das instalações
+# Atualiza as listas de pacotes e aplica atualizações iniciais
+package_update: true
+package_upgrade: true
 
+# Cria o usuário administrador com acesso SSH via chave pública
+users:
+  - name: meu-usuario
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrhnw5TtrYpLp+oPRx2JDLKLXJ6Cgkz1u52riiEIzM9 jhonny-cloud-init
 
-# Cria um usuário administrador
+# Instala Docker e Nginx
+packages:
+  - docker.io
+  - nginx
 
+# Cria a página personalizada do Nginx
+write_files:
+  - path: /var/www/html/index.html
+    owner: www-data:www-data
+    permissions: '0644'
+    content: |
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Cloud-Init Lab - Docker & Nginx</title>
+        <style>
+          body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+          }
+          .card {
+            background: #1e293b;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            max-width: 520px;
+            text-align: center;
+            border: 1px solid #334155;
+          }
+          h1 { color: #38bdf8; margin-top: 0; }
+          p { line-height: 1.6; color: #cbd5e1; }
+          .badge {
+            display: inline-block;
+            background: #065f46;
+            color: #6ee7b7;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: 1rem;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <h1>Provisionamento Concluído</h1>
+          <p>Ambiente configurado automaticamente via <strong>cloud-init</strong> com <strong>Docker</strong> e <strong>Nginx</strong> ativos.</p>
+          <p>Executado por: <strong>Jhonny Emanoel</strong></p>
+          <div class="badge">Status: Online</div>
+        </div>
+      </body>
+      </html>
 
-# Instala os softwares declarativamente
+# Habilita os serviços e adiciona meu-usuario ao grupo docker
+runcmd:
+  - systemctl enable --now nginx
+  - systemctl enable --now docker
+  - usermod -aG docker meu-usuario
 
-
-# Cria uma página personalizada
-
-
-# Executa comandos após as etapas de configuração
-
-
-# Mensagem final registrada nos logs
+# Mensagem final exibida nos logs ao concluir a execução
+final_message: "Provisionamento com Cloud-Init finalizado com sucesso! Docker, Nginx e o usuario meu-usuario estao prontos."
